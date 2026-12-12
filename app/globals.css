@@ -262,14 +262,17 @@ body {
 
 @media (min-width: 768px) {
   .hero-title-wrap {
-    position: static;
-    width: 100%;
+    position: absolute;
+    top: clamp(20px, 3vw, 40px);
+    left: clamp(24px, 4vw, 48px);
+    right: auto;
+    width: auto;
     display: block;
-    padding: clamp(20px, 4vw, 48px);
+    padding: 0;
   }
 
   .hero-title {
-    font-size: clamp(2.75rem, 10.5vw, 9.5rem);
+    font-size: clamp(2.75rem, 5.5vw, 5.25rem);
   }
 }
 

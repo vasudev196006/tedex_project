@@ -3,20 +3,24 @@
 import React from "react";
 import Image from "next/image";
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export interface HeroLayersProps {
+  bgRef?: React.RefObject<HTMLDivElement | null>;
+}
 
 /**
  * Shared hero background artwork (crimson classical temple & portal scene +
- * atmospheric vignettes) used by both LandingHero and LoadingScreen so the
- * intro zoom lands pixel-identical.
+ * atmospheric vignettes) used by LandingHero.
  */
-export const HeroLayers: React.FC = () => {
+export const HeroLayers: React.FC<HeroLayersProps> = ({ bgRef }) => {
   return (
     <>
       {/* Background Hero Scene (herobg.webp) */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#050505]">
+      <div
+        ref={bgRef}
+        className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#050505] will-change-transform"
+      >
         <Image
-          src={`${BASE_PATH}/herobg.webp`}
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/herobg.webp`}
           alt="TEDx VJCET crimson portal and classical statue backdrop"
           fill
           priority

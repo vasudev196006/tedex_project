@@ -40,6 +40,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   isIntroComplete = true,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const ascendRef = useRef<HTMLDivElement>(null);
   const mobileTaglineRef = useRef<HTMLDivElement>(null);
@@ -71,7 +72,21 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       if (prefersReducedMotion) {
         if (chars.length) gsap.set(chars, { y: 0, yPercent: 0 });
         if (fadeTargets.length) gsap.set(fadeTargets, { opacity: 1, y: 0 });
+        if (bgRef.current) gsap.set(bgRef.current, { scale: 1 });
         return;
+      }
+
+      if (bgRef.current) {
+        gsap.fromTo(
+          bgRef.current,
+          { scale: 1 },
+          {
+            scale: 1.06,
+            duration: 1.8,
+            ease: "power2.out",
+            force3D: true,
+          }
+        );
       }
 
       if (chars.length) {
@@ -116,7 +131,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       ref={containerRef}
       className="relative w-full h-dvh min-h-[600px] overflow-hidden bg-[#050505] flex items-end justify-start select-none"
     >
-      <HeroLayers />
+      <HeroLayers bgRef={bgRef} />
 
       {/* ASCEND Theme Title + Decorative Divider (Top-Left on Mobile, Centered Middle on Desktop with Tagline) */}
       <div
