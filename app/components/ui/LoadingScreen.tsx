@@ -11,7 +11,7 @@ export interface LoadingScreenProps {
 
 const HERO_ASSETS = [
   "/tedex%20logo%20try.svg",
-  "/vjcet-main-1.png",
+  "/herobg.webp",
 ];
 
 function preloadAssets(urls: string[], timeoutMs = 1800): Promise<void> {
@@ -47,14 +47,14 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
   const [isDone, setIsDone] = useState(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
-  const portalRef = useRef<HTMLDivElement>(null);
-  const xLeftRef = useRef<HTMLDivElement>(null);
-  const xRightRef = useRef<HTMLDivElement>(null);
-  const xFillLeftRef = useRef<HTMLDivElement>(null);
-  const xFillRightRef = useRef<HTMLDivElement>(null);
+  const lockupRef = useRef<HTMLDivElement>(null);
+  const xBoxRef = useRef<HTMLDivElement>(null);
+  const xFillRef = useRef<HTMLDivElement>(null);
   const tedRef = useRef<HTMLDivElement>(null);
   const vjcetRef = useRef<HTMLDivElement>(null);
-  const heroCanvasRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
+  const portalFrameRef = useRef<HTMLDivElement>(null);
+  const portalAuraRef = useRef<HTMLDivElement>(null);
 
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
@@ -81,151 +81,203 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
     let waitingToResume = false;
 
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
     const isMobile = vw < 640;
     const isTablet = vw >= 640 && vw < 1024;
 
-    // Even-width X dimensions matching tedex logo try.svg aspect ratio (2145 / 1929)
-    const xW = isMobile ? 112 : isTablet ? 148 : 176;
-    const xH = Math.round(xW * (1929 / 2145));
-    const halfXW = xW / 2;
+    // Solo X size during initial bottom-to-top load
+    const xSoloW = isMobile ? 96 : isTablet ? 132 : 160;
+    const xSoloH = Math.round(xSoloW * (1929 / 2145));
 
-    // Square hero portal frame between TED (left) and VJCET (right), matching reference video
-    const squareSize = isMobile
-      ? Math.min(128, Math.round(vw * 0.34))
-      : isTablet
-      ? Math.min(180, Math.round(vw * 0.24))
-      : Math.min(216, Math.round(vw * 0.16));
+    // Settled superscript 'x' size matching TED (44 / 68 / 96px) so lockup reads TEDxVJCET
+    const xSettledW = isMobile ? 28 : isTablet ? 44 : 62;
+    const xSettledH = Math.round(xSettledW * (1929 / 2145));
+    const xSettledY = isMobile ? -7 : isTablet ? -11 : -16;
 
-    // Focus the square portal onto the glowing sunset + campus roofline before zooming out to 100%
-    const initialHeroScale = Math.max(squareSize / vw, squareSize / vh) * 1.45;
-    const initialHeroY = Math.round(squareSize * 0.1);
+    // Small initial herobg scale before holding briefly & zooming to 1.0
+    const bgSmallStart = isMobile ? 0.34 : isTablet ? 0.26 : 0.21;
+    const bgSmallShow = isMobile ? 0.38 : isTablet ? 0.3 : 0.25;
+    const bgSmallHoldEnd = isMobile ? 0.4 : isTablet ? 0.32 : 0.27;
 
     const ctx = gsap.context(() => {
-      gsap.set(portalRef.current, { width: 0, height: xH });
-      gsap.set([xLeftRef.current, xRightRef.current], {
-        width: halfXW,
-        height: xH,
+      gsap.set(xBoxRef.current, { width: xSoloW, height: xSoloH, y: 0 });
+      gsap.set(xFillRef.current, { clipPath: "inset(100% 0% 0% 0%)" });
+      gsap.set(tedRef.current, {
+        opacity: 0,
+        x: isMobile ? 24 : 44,
+        clipPath: "inset(0% 0% 0% 100%)",
       });
-      gsap.set(xLeftRef.current, { marginRight: -1 });
-      gsap.set([xFillLeftRef.current, xFillRightRef.current], {
-        clipPath: "inset(100% 0% 0% 0%)",
+      gsap.set(vjcetRef.current, {
+        opacity: 0,
+        x: isMobile ? -24 : -44,
+        clipPath: "inset(0% 100% 0% 0%)",
       });
-      gsap.set(tedRef.current, { opacity: 0, x: isMobile ? 18 : 28 });
-      gsap.set(vjcetRef.current, { opacity: 0, x: isMobile ? -18 : -28 });
-      gsap.set(heroCanvasRef.current, {
-        scale: initialHeroScale,
-        y: initialHeroY,
+      gsap.set(lockupRef.current, {
+        scale: 1,
+        opacity: 1,
         transformOrigin: "center center",
         force3D: true,
       });
+      gsap.set(portalRef.current, {
+        scale: bgSmallStart,
+        opacity: 0,
+        transformOrigin: "center center",
+        force3D: true,
+      });
+      gsap.set(portalFrameRef.current, { opacity: 1 });
+      gsap.set(portalAuraRef.current, { opacity: 0, scale: 0.7, force3D: true });
 
       const tl = gsap.timeline();
 
-      // Stage 1: Deliberate bottom-to-top GSAP reveal of the X on black
+      // Stage 1: Untouched weird X bottom-to-top GSAP reveal on black
       tl.to(
-        [xFillLeftRef.current, xFillRightRef.current],
+        xFillRef.current,
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.15,
-          ease: "power2.inOut",
+          duration: 0.95,
+          ease: "power3.out",
         },
         0
       )
-        // Pause only if hero image is still downloading when the split begins
-        .add(() => {
-          if (!assetsReady) {
-            waitingToResume = true;
-            tl.pause();
-          }
-        }, 1.15)
-        // Stage 2: Split X halves outward so the hero square opens cleanly from the center seam
+        // Stage 2: Untouched TED (left) & VJCET (right) slide out around superscript 'x' -> TEDxVJCET
         .to(
-          portalRef.current,
+          xBoxRef.current,
           {
-            width: squareSize,
-            height: squareSize,
+            width: xSettledW,
+            height: xSettledH,
+            y: xSettledY,
             duration: 0.58,
-            ease: "expo.inOut",
+            ease: "expo.out",
           },
-          1.1
-        )
-        .to(
-          xLeftRef.current,
-          {
-            width: 0,
-            marginRight: 0,
-            opacity: 0,
-            duration: 0.36,
-            ease: "power2.inOut",
-          },
-          1.12
-        )
-        .to(
-          xRightRef.current,
-          {
-            width: 0,
-            opacity: 0,
-            duration: 0.36,
-            ease: "power2.inOut",
-          },
-          1.12
+          0.9
         )
         .to(
           tedRef.current,
           {
             opacity: 1,
             x: 0,
-            duration: 0.52,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.58,
             ease: "expo.out",
           },
-          1.16
+          0.92
         )
         .to(
           vjcetRef.current,
           {
             opacity: 1,
             x: 0,
-            duration: 0.52,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.58,
             ease: "expo.out",
           },
-          1.16
+          0.92
         )
-        // Stage 3: Zoom the square hero portal out to fill the full viewport
+        // Hold TEDxVJCET cleanly for a moment; pause only if hero image is still downloading
+        .add(() => {
+          if (!assetsReady) {
+            waitingToResume = true;
+            tl.pause();
+          }
+        }, 1.9)
+        // Stage 3A: Direct cross-morph — small herobg appears BEFORE TEDxVJCET fades as text shrinks into it
         .to(
           portalRef.current,
           {
-            width: "100vw",
-            height: "100dvh",
-            duration: 0.72,
-            ease: "expo.inOut",
+            opacity: 1,
+            duration: 0.22,
+            ease: "power2.out",
           },
-          1.82
+          1.9
         )
         .to(
-          heroCanvasRef.current,
+          portalRef.current,
           {
-            scale: 1,
-            y: 0,
-            duration: 0.72,
-            ease: "expo.inOut",
+            scale: bgSmallShow,
+            duration: 0.4,
+            ease: "power3.out",
           },
-          1.82
+          1.9
         )
         .to(
-          [tedRef.current, vjcetRef.current],
+          portalAuraRef.current,
+          {
+            opacity: 0.75,
+            scale: 1,
+            duration: 0.36,
+            ease: "power2.out",
+          },
+          1.92
+        )
+        .to(
+          tedRef.current,
+          {
+            x: isMobile ? 22 : 42,
+            duration: 0.36,
+            ease: "power3.inOut",
+          },
+          1.92
+        )
+        .to(
+          vjcetRef.current,
+          {
+            x: isMobile ? -30 : -58,
+            duration: 0.36,
+            ease: "power3.inOut",
+          },
+          1.92
+        )
+        .to(
+          lockupRef.current,
+          {
+            scale: 0.42,
+            duration: 0.38,
+            ease: "power3.inOut",
+          },
+          1.92
+        )
+        .to(
+          lockupRef.current,
           {
             opacity: 0,
-            duration: 0.28,
+            duration: 0.24,
             ease: "power2.in",
           },
-          1.86
+          2.04
         )
-        // Stage 4: Instant pixel-identical handoff so bottom-left text reveal starts immediately
+        // Stage 3B: Small herobg holds clearly in the center for a moment
+        .to(
+          portalRef.current,
+          {
+            scale: bgSmallHoldEnd,
+            duration: 0.46,
+            ease: "sine.inOut",
+          },
+          2.3
+        )
+        // Stage 3C: Smooth GPU zoom from small herobg into the complete hero section
+        .to(
+          portalRef.current,
+          {
+            scale: 1,
+            duration: 0.82,
+            ease: "expo.inOut",
+          },
+          2.76
+        )
+        .to(
+          [portalFrameRef.current, portalAuraRef.current],
+          {
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.out",
+          },
+          2.78
+        )
+        // Stage 4: Pixel-identical handoff to interactive LandingHero
         .add(() => {
           onCompleteRef.current?.();
           setIsDone(true);
-        }, 2.54);
+        }, 3.58);
 
       preloadAssets(HERO_ASSETS).then(() => {
         if (cancelled) return;
@@ -251,87 +303,76 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
       aria-hidden="true"
       className="fixed inset-0 z-[60] bg-[#050505] overflow-hidden select-none touch-none overscroll-none flex items-center justify-center"
     >
-      {/* 3-column grid keeps the expanding center hero portal dead-center between splitting wings */}
-      <div className="w-screen h-dvh grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center overflow-hidden">
-        {/* Left Wing: TED + Left Half of Splitting X */}
-        <div className="min-w-0 flex justify-end items-center">
+      {/* Ambient crimson glow behind the small framed herobg */}
+      <div
+        ref={portalAuraRef}
+        className="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[160px] sm:w-[380px] sm:h-[240px] md:w-[460px] md:h-[280px] rounded-full blur-3xl bg-[radial-gradient(ellipse_at_center,rgba(235,0,40,0.45)_0%,rgba(235,0,40,0.12)_55%,transparent_80%)] opacity-0 z-5 will-change-transform"
+      />
+
+      {/* Pure GPU-scaled Hero Unit: starts small inside TEDxVJCET morph, shows briefly, then zooms to 100% */}
+      <div
+        ref={portalRef}
+        className="fixed inset-0 w-screen h-dvh min-h-[600px] overflow-hidden bg-[#050505] flex items-center justify-center opacity-0 z-10 will-change-transform"
+      >
+        <HeroLayers />
+        {/* Hairline frame visible while small (scaled by ~0.25 -> ~1px), fades out before zoom completes */}
+        <div
+          ref={portalFrameRef}
+          className="pointer-events-none absolute inset-0 border-[4px] border-white/20 z-30 will-change-opacity"
+        />
+      </div>
+
+      {/* Centered TEDxVJCET Lockup (Inter 800/400 + tedex logo try.svg as superscript x) */}
+      <div
+        ref={lockupRef}
+        className="relative z-20 w-screen grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline will-change-transform"
+      >
+        {/* Left Wing: TED */}
+        <div className="min-w-0 flex justify-end items-baseline">
           <div ref={tedRef} className="shrink-0 opacity-0 will-change-transform">
             <span
               style={{
                 fontFamily:
                   "var(--font-inter), 'Inter', 'Helvetica Neue', Arial, sans-serif",
               }}
-              className="inline-block font-extrabold text-[#EB0028] tracking-[-0.03em] leading-none text-2xl sm:text-4xl md:text-5xl mr-3 sm:mr-5 md:mr-7"
+              className="inline-block font-extrabold text-[#EB0028] tracking-[-0.03em] leading-[1.05] text-[44px] sm:text-[68px] lg:text-[96px] mr-[2px] sm:mr-[3px]"
             >
               TED
             </span>
           </div>
-
-          <div
-            ref={xLeftRef}
-            className="relative shrink-0 overflow-hidden w-[56px] h-[101px] sm:w-[74px] sm:h-[133px] lg:w-[88px] lg:h-[158px]"
-          >
-            <div
-              ref={xFillLeftRef}
-              style={{ clipPath: "inset(100% 0% 0% 0%)" }}
-              className="absolute inset-y-0 left-0 w-[112px] h-[101px] sm:w-[148px] sm:h-[133px] lg:w-[176px] lg:h-[158px] will-change-[clip-path]"
-            >
-              <Image
-                src="/tedex%20logo%20try.svg"
-                alt="TEDx Loading"
-                width={715}
-                height={643}
-                priority
-                unoptimized
-                className="w-full h-full object-contain pointer-events-none select-none"
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Center Portal: Opens directly between the splitting halves of the X */}
+        {/* Center X SVG */}
         <div
-          ref={portalRef}
-          className="relative w-0 h-[101px] sm:h-[133px] lg:h-[158px] flex items-center justify-center overflow-hidden bg-[#050505]"
+          ref={xBoxRef}
+          className="relative flex items-center justify-center w-[96px] h-[86px] sm:w-[132px] sm:h-[119px] lg:w-[160px] lg:h-[144px] mx-[1px] sm:mx-[2px] will-change-transform"
         >
           <div
-            ref={heroCanvasRef}
-            className="relative w-screen h-dvh min-h-[600px] shrink-0 overflow-hidden bg-[#050505] flex items-center justify-center will-change-transform"
+            ref={xFillRef}
+            style={{ clipPath: "inset(100% 0% 0% 0%)" }}
+            className="w-full h-full flex items-center justify-center will-change-[clip-path]"
           >
-            <HeroLayers />
+            <Image
+              src="/tedex%20logo%20try.svg"
+              alt="TEDx Loading"
+              width={715}
+              height={643}
+              priority
+              unoptimized
+              className="w-full h-full object-contain pointer-events-none select-none"
+            />
           </div>
         </div>
 
-        {/* Right Wing: Right Half of Splitting X + VJCET */}
-        <div className="min-w-0 flex justify-start items-center">
-          <div
-            ref={xRightRef}
-            className="relative shrink-0 overflow-hidden w-[56px] h-[101px] sm:w-[74px] sm:h-[133px] lg:w-[88px] lg:h-[158px]"
-          >
-            <div
-              ref={xFillRightRef}
-              style={{ clipPath: "inset(100% 0% 0% 0%)" }}
-              className="absolute inset-y-0 right-0 w-[112px] h-[101px] sm:w-[148px] sm:h-[133px] lg:w-[176px] lg:h-[158px] will-change-[clip-path]"
-            >
-              <Image
-                src="/tedex%20logo%20try.svg"
-                alt=""
-                width={715}
-                height={643}
-                priority
-                unoptimized
-                className="w-full h-full object-contain pointer-events-none select-none"
-              />
-            </div>
-          </div>
-
+        {/* Right Wing: VJCET */}
+        <div className="min-w-0 flex justify-start items-baseline">
           <div ref={vjcetRef} className="shrink-0 opacity-0 will-change-transform">
             <span
               style={{
                 fontFamily:
                   "var(--font-inter), 'Inter', 'Helvetica Neue', Arial, sans-serif",
               }}
-              className="inline-block font-normal text-white tracking-[-0.03em] leading-none text-2xl sm:text-4xl md:text-5xl ml-3 sm:ml-5 md:ml-7"
+              className="inline-block font-normal text-white tracking-[-0.03em] leading-[1.05] text-[44px] sm:text-[68px] lg:text-[96px] ml-[3px] sm:ml-[5px]"
             >
               VJCET
             </span>

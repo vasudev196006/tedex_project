@@ -4,21 +4,24 @@ import React from "react";
 import Image from "next/image";
 
 /**
- * Shared hero background artwork (twilight campus scene + atmospheric vignettes)
- * used by both LandingHero and LoadingScreen so the intro zoom lands pixel-identical.
+ * Shared hero background artwork (crimson classical temple & portal scene +
+ * atmospheric vignettes) used by both LandingHero and LoadingScreen so the
+ * intro zoom lands pixel-identical.
  */
 export const HeroLayers: React.FC = () => {
   return (
     <>
-      {/* Background Campus Scene (vjcet-main-1.png) */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0">
+      {/* Background Hero Scene (herobg.webp) */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#050505]">
         <Image
-          src="/vjcet-main-1.png"
-          alt="VJCET campus twilight sky"
+          src="/herobg.webp"
+          alt="TEDx VJCET crimson portal and classical statue backdrop"
           fill
           priority
+          unoptimized
           sizes="100vw"
-          className="w-full h-full object-cover object-center pointer-events-none select-none"
+          style={{ contentVisibility: "visible" }}
+          className="w-full h-full object-cover object-[68%_50%] md:object-center pointer-events-none select-none"
         />
       </div>
 
