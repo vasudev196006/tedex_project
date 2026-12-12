@@ -3,6 +3,8 @@
 import React from "react";
 import Image from "next/image";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 /**
  * Shared hero background artwork (crimson classical temple & portal scene +
  * atmospheric vignettes) used by both LandingHero and LoadingScreen so the
@@ -14,7 +16,7 @@ export const HeroLayers: React.FC = () => {
       {/* Background Hero Scene (herobg.webp) */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-[#050505]">
         <Image
-          src="/herobg.webp"
+          src={`${BASE_PATH}/herobg.webp`}
           alt="TEDx VJCET crimson portal and classical statue backdrop"
           fill
           priority

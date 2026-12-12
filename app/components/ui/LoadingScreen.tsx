@@ -9,9 +9,11 @@ export interface LoadingScreenProps {
   onComplete?: () => void;
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const HERO_ASSETS = [
-  "/tedex%20logo%20try.svg",
-  "/herobg.webp",
+  `${BASE_PATH}/tedex%20logo%20try.svg`,
+  `${BASE_PATH}/herobg.webp`,
 ];
 
 function preloadAssets(urls: string[], timeoutMs = 1800): Promise<void> {
@@ -353,7 +355,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
             className="w-full h-full flex items-center justify-center will-change-[clip-path]"
           >
             <Image
-              src="/tedex%20logo%20try.svg"
+              src={`${BASE_PATH}/tedex%20logo%20try.svg`}
               alt="TEDx Loading"
               width={715}
               height={643}
