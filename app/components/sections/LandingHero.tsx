@@ -23,6 +23,17 @@ const GLYPHS = [
   { char: "T", cls: "is-vjcet" },
 ] as const;
 
+const TaglineText = () => (
+  <p className="ascend-tagline">
+    Outgrowing who you were to{" "}
+    <span className="text-[#EB0028]">discover</span> who you can{" "}
+    <span className="text-[#EB0028]">become.</span>
+    <br className="hidden md:inline" />{" "}
+    Every version of you is a step towards{" "}
+    <span className="text-[#EB0028]">becoming.</span>
+  </p>
+);
+
 export const LandingHero: React.FC<LandingHeroProps> = ({
   onContainerRefReady,
   onLoadStateChange,
@@ -30,6 +41,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const ascendRef = useRef<HTMLDivElement>(null);
+  const mobileTaglineRef = useRef<HTMLDivElement>(null);
 
   // Notify parent of container ref ready
   useEffect(() => {
@@ -41,12 +54,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     }
   }, [onContainerRefReady, onLoadStateChange, isIntroComplete]);
 
-  // Smooth, GPU-composited masked slide-up reveal right after hero zoom settles
+  // Reveal bottom-left TEDxVJCET & ASCEND theme block cleanly right after hero zoom settles
   useEffect(() => {
     if (!isIntroComplete || !titleRef.current) return;
 
     const chars = titleRef.current.querySelectorAll<HTMLElement>(".char");
-    if (!chars.length) return;
+    const fadeTargets = [ascendRef.current, mobileTaglineRef.current].filter(
+      (el): el is HTMLDivElement => el !== null
+    );
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -54,24 +69,42 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
-        gsap.set(chars, { yPercent: 0 });
+        if (chars.length) gsap.set(chars, { y: 0, yPercent: 0 });
+        if (fadeTargets.length) gsap.set(fadeTargets, { opacity: 1, y: 0 });
         return;
       }
 
-      gsap.fromTo(
-        chars,
-        { y: 0, yPercent: 115 },
-        {
-          y: 0,
-          yPercent: 0,
-          duration: 0.42,
-          stagger: 0.018,
-          delay: 0.04,
-          ease: "expo.out",
-          force3D: true,
-        }
-      );
-    }, titleRef);
+      if (chars.length) {
+        gsap.fromTo(
+          chars,
+          { y: 0, yPercent: 115 },
+          {
+            y: 0,
+            yPercent: 0,
+            duration: 0.42,
+            stagger: 0.018,
+            delay: 0.04,
+            ease: "expo.out",
+            force3D: true,
+          }
+        );
+      }
+
+      if (fadeTargets.length) {
+        gsap.fromTo(
+          fadeTargets,
+          { opacity: 0, y: 18 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            delay: 0.14,
+            ease: "power3.out",
+            force3D: true,
+          }
+        );
+      }
+    }, containerRef);
 
     return () => {
       ctx.revert();
@@ -85,8 +118,70 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     >
       <HeroLayers />
 
-      {/* Bottom-Left Masked Hero Title Reveal */}
-      <div className="relative z-30 w-full px-5 pb-24 md:p-[clamp(20px,4vw,48px)] pointer-events-none">
+      {/* ASCEND Theme Title + Decorative Divider (Top-Left on Mobile, Centered Middle on Desktop with Tagline) */}
+      <div
+        ref={ascendRef}
+        className="font-bodoni ascend-block opacity-0 will-change-transform"
+      >
+        <h2 className="ascend-title">ASCEND</h2>
+
+        {/* Decorative Divider with Tapered Lines & Glowing 4-Point Star */}
+        <div className="ascend-divider">
+          <svg
+            viewBox="0 0 460 28"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-auto"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="ascendLineL" x1="0" y1="14" x2="206" y2="14" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#F2ECE1" stopOpacity="0" />
+                <stop offset="35%" stopColor="#F2ECE1" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#F2ECE1" stopOpacity="0.95" />
+              </linearGradient>
+              <linearGradient id="ascendLineR" x1="254" y1="14" x2="460" y2="14" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#F2ECE1" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#F2ECE1" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#F2ECE1" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="ascendStarGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+                <stop offset="55%" stopColor="#F2ECE1" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#F2ECE1" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+
+            <line x1="12" y1="14" x2="206" y2="14" stroke="url(#ascendLineL)" strokeWidth="1.2" />
+            <circle cx="208" cy="14" r="1.8" fill="#F2ECE1" fillOpacity="0.9" />
+
+            <circle cx="230" cy="14" r="13" fill="url(#ascendStarGlow)" />
+            <path
+              d="M230 2L232.3 11.7L242 14L232.3 16.3L230 26L227.7 16.3L218 14L227.7 11.7L230 2Z"
+              fill="#FFFFFF"
+            />
+
+            <circle cx="252" cy="14" r="1.8" fill="#F2ECE1" fillOpacity="0.9" />
+            <line x1="254" y1="14" x2="448" y2="14" stroke="url(#ascendLineR)" strokeWidth="1.2" />
+          </svg>
+        </div>
+
+        {/* Tagline grouped under divider on Desktop */}
+        <div className="hidden md:block">
+          <TaglineText />
+        </div>
+      </div>
+
+      {/* Mobile-only Tagline placed cleanly at the bottom */}
+      <div
+        ref={mobileTaglineRef}
+        className="font-bodoni ascend-mobile-tagline opacity-0 will-change-transform"
+      >
+        <TaglineText />
+      </div>
+
+      {/* Masked Hero Title Reveal (Top-Middle on Mobile, Bottom-Left on Desktop) */}
+      <div className="hero-title-wrap">
         <h1
           ref={titleRef}
           aria-label="TEDxVJCET"

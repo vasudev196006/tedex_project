@@ -51,7 +51,7 @@ export const ScrollIndicator: React.FC<ScrollIndicatorProps> = ({
   return (
     <>
       <div
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:right-12 md:translate-x-0 md:bottom-12 text-white flex flex-col items-center cursor-pointer z-50"
+        className="fixed bottom-4 left-1/2 -translate-x-1/2 md:left-auto md:right-12 md:translate-x-0 md:bottom-12 text-white flex flex-col items-center cursor-pointer z-50"
         style={{ animation: "fadeIn 1s ease-out" }}
       >
         <div className="mb-2 text-sm text-gray-300 font-light tracking-wide">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fira_Code, Libre_Franklin } from "next/font/google";
+import { Inter, Fira_Code, Libre_Franklin, Bodoni_Moda } from "next/font/google";
 import "./globals.css";
 import { METADATA } from "./constants";
 
@@ -20,6 +20,14 @@ const firaCode = Fira_Code({
 const libreFranklin = Libre_Franklin({
   variable: "--font-libre-franklin",
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
+});
+
+const bodoniModa = Bodoni_Moda({
+  variable: "--font-bodoni",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
   preload: true,
 });
@@ -103,7 +111,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       </head>
       <body
-        className={`${inter.variable} ${firaCode.variable} ${libreFranklin.variable} antialiased`}
+        className={`${inter.variable} ${firaCode.variable} ${libreFranklin.variable} ${bodoniModa.variable} antialiased`}
       >
         {/* Skip Navigation Link for Accessibility */}
         <a

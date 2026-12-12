@@ -23,7 +23,7 @@ export const HeroLayers: React.FC = () => {
           unoptimized
           sizes="100vw"
           style={{ contentVisibility: "visible" }}
-          className="w-full h-full object-cover object-[68%_50%] md:object-center pointer-events-none select-none"
+          className="w-full h-full object-cover object-[80%_50%] md:object-center pointer-events-none select-none"
         />
       </div>
 

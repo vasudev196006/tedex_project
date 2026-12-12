@@ -55,8 +55,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
   const tedRef = useRef<HTMLDivElement>(null);
   const vjcetRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const maskFillRef = useRef<HTMLDivElement>(null);
   const portalFrameRef = useRef<HTMLDivElement>(null);
-  const portalAuraRef = useRef<HTMLDivElement>(null);
 
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
@@ -95,10 +95,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
     const xSettledH = Math.round(xSettledW * (1929 / 2145));
     const xSettledY = isMobile ? -7 : isTablet ? -11 : -16;
 
-    // Small initial herobg scale before holding briefly & zooming to 1.0
-    const bgSmallStart = isMobile ? 0.34 : isTablet ? 0.26 : 0.21;
-    const bgSmallShow = isMobile ? 0.38 : isTablet ? 0.3 : 0.25;
-    const bgSmallHoldEnd = isMobile ? 0.4 : isTablet ? 0.32 : 0.27;
+    // Steady small card scale where TEDxVJCET morphs directly into herobg before zooming to 1.0
+    const bgSmallScale = isMobile ? 0.48 : isTablet ? 0.34 : 0.3;
+    const lockupMatchScale = isMobile ? 0.68 : isTablet ? 0.76 : 0.78;
 
     const ctx = gsap.context(() => {
       gsap.set(xBoxRef.current, { width: xSoloW, height: xSoloH, y: 0 });
@@ -120,13 +119,18 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
         force3D: true,
       });
       gsap.set(portalRef.current, {
-        scale: bgSmallStart,
+        scale: bgSmallScale,
         opacity: 0,
         transformOrigin: "center center",
         force3D: true,
       });
-      gsap.set(portalFrameRef.current, { opacity: 1 });
-      gsap.set(portalAuraRef.current, { opacity: 0, scale: 0.7, force3D: true });
+      gsap.set(maskFillRef.current, {
+        opacity: 0,
+        scale: 0.15,
+        transformOrigin: "center center",
+        force3D: true,
+      });
+      gsap.set(portalFrameRef.current, { opacity: 0 });
 
       const tl = gsap.timeline();
 
@@ -174,112 +178,77 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
           },
           0.92
         )
-        // Hold TEDxVJCET cleanly for a moment; pause only if hero image is still downloading
+        // Hold TEDxVJCET cleanly for a moment; pause only if herobg is still downloading
         .add(() => {
           if (!assetsReady) {
             waitingToResume = true;
             tl.pause();
           }
-        }, 1.9)
-        // Stage 3A: Direct cross-morph — small herobg appears BEFORE TEDxVJCET fades as text shrinks into it
+        }, 1.88)
+        // Stage 3A: True Letter-to-Image Morph — herobg fills inside TEDxVJCET letters & expands to card
         .to(
           portalRef.current,
           {
             opacity: 1,
-            duration: 0.22,
-            ease: "power2.out",
+            duration: 0.16,
+            ease: "power1.out",
           },
-          1.9
-        )
-        .to(
-          portalRef.current,
-          {
-            scale: bgSmallShow,
-            duration: 0.4,
-            ease: "power3.out",
-          },
-          1.9
-        )
-        .to(
-          portalAuraRef.current,
-          {
-            opacity: 0.75,
-            scale: 1,
-            duration: 0.36,
-            ease: "power2.out",
-          },
-          1.92
-        )
-        .to(
-          tedRef.current,
-          {
-            x: isMobile ? 22 : 42,
-            duration: 0.36,
-            ease: "power3.inOut",
-          },
-          1.92
-        )
-        .to(
-          vjcetRef.current,
-          {
-            x: isMobile ? -30 : -58,
-            duration: 0.36,
-            ease: "power3.inOut",
-          },
-          1.92
+          1.88
         )
         .to(
           lockupRef.current,
           {
-            scale: 0.42,
-            duration: 0.38,
-            ease: "power3.inOut",
-          },
-          1.92
-        )
-        .to(
-          lockupRef.current,
-          {
+            scale: lockupMatchScale,
             opacity: 0,
-            duration: 0.24,
-            ease: "power2.in",
+            duration: 0.28,
+            ease: "power2.inOut",
           },
-          2.04
+          1.88
         )
-        // Stage 3B: Small herobg holds clearly in the center for a moment
         .to(
-          portalRef.current,
+          maskFillRef.current,
           {
-            scale: bgSmallHoldEnd,
-            duration: 0.46,
-            ease: "sine.inOut",
+            opacity: 1,
+            scale: 1,
+            duration: 0.44,
+            ease: "expo.inOut",
           },
-          2.3
+          1.98
         )
-        // Stage 3C: Smooth GPU zoom from small herobg into the complete hero section
+        .to(
+          portalFrameRef.current,
+          {
+            opacity: 1,
+            duration: 0.25,
+            ease: "power2.out",
+          },
+          2.14
+        )
+        // Stage 3B: Small herobg holds clearly in the center for a moment (2.42s -> 2.74s)
+        // Stage 3C: Smooth GPU zoom into the complete hero section
         .to(
           portalRef.current,
           {
             scale: 1,
             duration: 0.82,
-            ease: "expo.inOut",
+            ease: "power4.inOut",
           },
-          2.76
+          2.74
         )
         .to(
-          [portalFrameRef.current, portalAuraRef.current],
+          portalFrameRef.current,
           {
             opacity: 0,
-            duration: 0.32,
+            duration: 0.26,
             ease: "power2.out",
           },
-          2.78
+          2.76
         )
         // Stage 4: Pixel-identical handoff to interactive LandingHero
         .add(() => {
           onCompleteRef.current?.();
           setIsDone(true);
-        }, 3.58);
+        }, 3.56);
 
       preloadAssets(HERO_ASSETS).then(() => {
         if (cancelled) return;
@@ -305,22 +274,56 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete }) => {
       aria-hidden="true"
       className="fixed inset-0 z-[60] bg-[#050505] overflow-hidden select-none touch-none overscroll-none flex items-center justify-center"
     >
-      {/* Ambient crimson glow behind the small framed herobg */}
-      <div
-        ref={portalAuraRef}
-        className="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[160px] sm:w-[380px] sm:h-[240px] md:w-[460px] md:h-[280px] rounded-full blur-3xl bg-[radial-gradient(ellipse_at_center,rgba(235,0,40,0.45)_0%,rgba(235,0,40,0.12)_55%,transparent_80%)] opacity-0 z-5 will-change-transform"
-      />
-
-      {/* Pure GPU-scaled Hero Unit: starts small inside TEDxVJCET morph, shows briefly, then zooms to 100% */}
+      {/* Portal Unit: masks herobg inside TEDxVJCET letters first, expands to full small card, then zooms to 100% */}
       <div
         ref={portalRef}
-        className="fixed inset-0 w-screen h-dvh min-h-[600px] overflow-hidden bg-[#050505] flex items-center justify-center opacity-0 z-10 will-change-transform"
+        className="fixed inset-0 w-screen h-dvh min-h-[600px] overflow-hidden bg-black isolate flex items-center justify-center opacity-0 z-10 will-change-transform"
       >
-        <HeroLayers />
-        {/* Hairline frame visible while small (scaled by ~0.25 -> ~1px), fades out before zoom completes */}
+        {/* Multiply Mask Layer: White TEDxVJCET shapes reveal herobg inside letters, then white fill opens to full frame */}
+        <div className="pointer-events-none absolute inset-0 bg-black flex items-center justify-center z-0">
+          {/* Expanding white fill morphs letter shapes into the complete small herobg rectangle */}
+          <div
+            ref={maskFillRef}
+            className="absolute inset-0 bg-white opacity-0 will-change-transform"
+          />
+
+          {/* Pure white TEDxVJCET mask matching lockup alignment */}
+          <div
+            className="relative flex items-baseline justify-center whitespace-nowrap select-none"
+            style={{
+              fontFamily:
+                "var(--font-inter), 'Inter', 'Helvetica Neue', Arial, sans-serif",
+            }}
+          >
+            <span className="inline-block font-extrabold text-white tracking-[-0.03em] leading-[1.05] text-[64px] sm:text-[152px] lg:text-[248px] mr-[3px] sm:mr-[6px]">
+              TED
+            </span>
+            <span className="relative inline-flex items-center justify-center w-[40px] h-[36px] sm:w-[98px] sm:h-[88px] lg:w-[160px] lg:h-[144px] mx-[2px] sm:mx-[4px] -translate-y-[10px] sm:-translate-y-[24px] lg:-translate-y-[40px]">
+              <Image
+                src={`${BASE_PATH}/tedex%20logo%20try.svg`}
+                alt=""
+                width={715}
+                height={643}
+                priority
+                unoptimized
+                className="w-full h-full object-contain brightness-0 invert pointer-events-none select-none"
+              />
+            </span>
+            <span className="inline-block font-normal text-white tracking-[-0.03em] leading-[1.05] text-[64px] sm:text-[152px] lg:text-[248px] ml-[4px] sm:ml-[8px]">
+              VJCET
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Background multiplied over the mask: renders inside TEDxVJCET letters -> full frame */}
+        <div className="absolute inset-0 mix-blend-multiply z-10">
+          <HeroLayers />
+        </div>
+
+        {/* Subtle hairline frame visible while small, fades out as zoom begins */}
         <div
           ref={portalFrameRef}
-          className="pointer-events-none absolute inset-0 border-[4px] border-white/20 z-30 will-change-opacity"
+          className="pointer-events-none absolute inset-0 border-[3px] border-white/20 opacity-0 z-30 will-change-opacity"
         />
       </div>
 
