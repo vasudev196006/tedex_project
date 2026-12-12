@@ -226,4 +226,48 @@ body {
   }
 }
 
+/* Isolated Hero Text Reveal (bottom-left masked character slide-up) */
+.hero-title {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-inter), 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(2.75rem, 10.5vw, 9.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.char-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.char-mask.is-x {
+  font-size: 0.62em;
+  line-height: 1.08;
+  vertical-align: 0.42em;
+  margin-left: 0.01em;
+  margin-right: 0.04em;
+}
+
+.char {
+  display: inline-block;
+  transform: translateY(115%);
+  will-change: transform;
+}
+
+.char.is-ted,
+.char.is-x {
+  font-weight: 800;
+  color: #EB0028;
+}
+
+.char.is-vjcet {
+  font-weight: 400;
+  color: #FFFFFF;
+}
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, lazy, Suspense } from "react";
-import { Spotlight } from "@/app/components/ui";
+import { Spotlight, LoadingScreen } from "@/app/components/ui";
 import { ScrollIndicator } from "@/app/components/ui/ScrollIndicator";
 import {
   LandingHero,
@@ -23,15 +23,16 @@ export default function TEDxWebsite() {
   const [heroContainerRef, setHeroContainerRef] = useState<React.RefObject<HTMLDivElement | null> | null>(null);
 
   return (
-    <div 
+    <div
       ref={scrollContainerRef}
       className="relative bg-[#050505] text-white font-sans overflow-x-hidden overflow-y-auto h-screen selection:bg-[#e62b1e] selection:text-white cursor-default"
     >
       <GlobalStyles />
-      <LandingHero 
+      <LoadingScreen onComplete={() => setIsPageLoaded(true)} />
+      <LandingHero
         scrollContainerRef={scrollContainerRef}
-        onLoadStateChange={setIsPageLoaded}
         onContainerRefReady={setHeroContainerRef}
+        isIntroComplete={isPageLoaded}
       />
       <CountdownSection />
       <AboutSection />
@@ -58,7 +59,7 @@ export default function TEDxWebsite() {
       <FooterSection />
       <Spotlight />
       {heroContainerRef && (
-        <ScrollIndicator 
+        <ScrollIndicator
           containerRef={heroContainerRef}
           scrollContainerRef={scrollContainerRef}
           isPageLoaded={isPageLoaded}
